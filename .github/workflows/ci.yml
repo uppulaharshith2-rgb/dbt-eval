@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Run tests
+        env:
+          DBT_EVAL_MOCK: "1"
+        run: pytest -q
+      - name: Run example suite
+        env:
+          DBT_EVAL_MOCK: "1"
+        # Exit 1 is the expected outcome — the example suite ships with one
+        # intentional faithfulness failure to demonstrate the report. Invert.
+        run: |
+          set +e
+          dbt-eval run examples/
+          ec=$?
+          set -e
+          if [ "$ec" -ne 1 ]; then
+            echo "example suite expected exit 1, got $ec"
+            exit 1
+          fi

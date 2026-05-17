@@ -1,0 +1,3 @@
+{"id": "refund_request", "channel": "email", "priority": "high"}
+{"id": "bug_report", "channel": "chat", "priority": "urgent"}
+{"id": "feature_request", "channel": "email", "priority": "low"}

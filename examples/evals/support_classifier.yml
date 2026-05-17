@@ -1,0 +1,70 @@
+name: support_classifier
+description: Classify incoming support messages into {refund, bug, feature}.
+fixtures: ../fixtures/support_messages.jsonl
+
+cases:
+  - id: refund_request
+    input: "I want my money back for the subscription I bought yesterday."
+    category: refund
+    confidence: 0.92
+    rationale: "User asks for money back on a subscription bought yesterday."
+    assertions:
+      - regex_match:
+          field: category
+          pattern: "^(refund|bug|feature)$"
+      - json_schema:
+          schema:
+            type: object
+            required: [category, confidence, rationale]
+            properties:
+              category: { type: string, enum: [refund, bug, feature] }
+              confidence: { type: number, minimum: 0, maximum: 1 }
+              rationale: { type: string }
+      - faithful:
+          to: input
+          claim_field: rationale
+          threshold: 0.5
+
+  - id: bug_report
+    input: "Login page throws 500 error when I click submit."
+    category: bug
+    confidence: 0.88
+    rationale: "Customer wants premium analytics dashboard access for enterprise tier."
+    assertions:
+      - regex_match:
+          field: category
+          pattern: "^(refund|bug|feature)$"
+      - json_schema:
+          schema:
+            type: object
+            required: [category, confidence, rationale]
+            properties:
+              category: { type: string, enum: [refund, bug, feature] }
+              confidence: { type: number, minimum: 0, maximum: 1 }
+              rationale: { type: string }
+      - faithful:
+          to: input
+          claim_field: rationale
+          threshold: 0.5
+
+  - id: feature_request
+    input: "Could you add dark mode to the dashboard please?"
+    category: feature
+    confidence: 0.81
+    rationale: "User requests dark mode added to the dashboard."
+    assertions:
+      - regex_match:
+          field: category
+          pattern: "^(refund|bug|feature)$"
+      - json_schema:
+          schema:
+            type: object
+            required: [category, confidence, rationale]
+            properties:
+              category: { type: string, enum: [refund, bug, feature] }
+              confidence: { type: number, minimum: 0, maximum: 1 }
+              rationale: { type: string }
+      - faithful:
+          to: input
+          claim_field: rationale
+          threshold: 0.5
