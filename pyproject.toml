@@ -35,6 +35,7 @@ dbt-eval = "dbt_eval.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/uppulaharshith2-rgb/dbt-eval"
+Repository = "https://github.com/uppulaharshith2-rgb/dbt-eval"
 Issues = "https://github.com/uppulaharshith2-rgb/dbt-eval/issues"
 
 [tool.setuptools.packages.find]
